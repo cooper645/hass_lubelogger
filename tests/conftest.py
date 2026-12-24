@@ -74,6 +74,7 @@ def mock_api(
         client.get_vehicle_info.return_value = vehicle_info
         client.get_gas_records.return_value = []
         client.get_cost_records.return_value = []
+        client.get_reminders.return_value = []
         client.test_connection.return_value = True
         flow_client.return_value = client
         yield client

@@ -57,6 +57,12 @@ ENDPOINTS: list[tuple[str, str, str, Callable[[LubeLoggerApiClient], Awaitable[A
         lambda c: c.get_cost_records(VEHICLE_ID, "service", DATE),
     ),
     (
+        "get_reminders",
+        "get",
+        "/api/vehicle/reminders",
+        lambda c: c.get_reminders(VEHICLE_ID),
+    ),
+    (
         "add_odometer_record",
         "post",
         "/api/vehicle/odometerrecords/add",

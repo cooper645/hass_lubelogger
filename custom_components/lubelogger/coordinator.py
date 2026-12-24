@@ -19,6 +19,7 @@ from .api import (
     LubeLoggerConnectionError,
 )
 from .const import API_COST_RECORDS, DEFAULT_SCAN_INTERVAL, DOMAIN
+from .reminders import following_reminders
 from .stats import calculate_fuel_economy, sum_month
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,7 +68,7 @@ class LubeLoggerDataUpdateCoordinator(DataUpdateCoordinator[dict[int, dict[str, 
             - Basic vehicle info (make, model, year, etc.)
             - Cost totals (service, repair, upgrade, tax, gas)
             - Last reported odometer
-            - Next reminder info
+            - Next reminder info, and the reminders after it
             - Fuel economy, and this and last month's spend
 
         Raises:
@@ -117,6 +118,8 @@ class LubeLoggerDataUpdateCoordinator(DataUpdateCoordinator[dict[int, dict[str, 
                         **vehicle_info,
                     }
 
+                    await self._async_add_reminders(data[vehicle_id])
+
                     # Fetch gas records and store the last one for attributes
                     try:
                         gas_records = await self.client.get_gas_records(vehicle_id)
@@ -155,6 +158,18 @@ class LubeLoggerDataUpdateCoordinator(DataUpdateCoordinator[dict[int, dict[str, 
             raise UpdateFailed(f"Error communicating with API: {err}") from err
         except LubeLoggerApiError as err:
             raise UpdateFailed(f"Error fetching data: {err}") from err
+
+    async def _async_add_reminders(self, vehicle: dict[str, Any]) -> None:
+        """Add the reminders that follow the next one to a vehicle's data."""
+        try:
+            vehicle["followingReminders"] = following_reminders(
+                await self.client.get_reminders(vehicle["id"]),
+                vehicle.get("nextReminder"),
+            )
+        except (LubeLoggerApiError, AttributeError, TypeError, ValueError) as err:
+            _LOGGER.warning(
+                "Could not read reminders for vehicle %s: %s", vehicle["id"], err
+            )
 
     async def _async_add_stats(
         self, vehicle: dict[str, Any], gas_records: list[dict[str, Any]]

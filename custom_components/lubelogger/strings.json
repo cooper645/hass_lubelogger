@@ -109,6 +109,12 @@
       "next_reminder": {
         "name": "Next Reminder"
       },
+      "second_reminder": {
+        "name": "Second Reminder"
+      },
+      "third_reminder": {
+        "name": "Third Reminder"
+      },
       "fuel_economy": {
         "name": "Last Fill-up Fuel Economy"
       },

@@ -14,6 +14,7 @@ from .const import (
     API_ADD_REMINDER,
     API_COST_RECORDS,
     API_GET_GAS,
+    API_GET_REMINDERS,
     API_VEHICLE_INFO,
     API_VEHICLES,
 )
@@ -195,6 +196,21 @@ class LubeLoggerApiClient:
             "GET",
             API_COST_RECORDS[category],
             params={"vehicleId": vehicle_id, "startDate": start_date},
+        )
+
+    async def get_reminders(self, vehicle_id: int) -> list[dict[str, Any]]:
+        """Get all reminders for a vehicle, including overdue ones.
+
+        Args:
+            vehicle_id: The ID of the vehicle.
+
+        Returns:
+            List of reminder dictionaries, in no particular order.
+        """
+        return await self._request(
+            "GET",
+            API_GET_REMINDERS,
+            params={"vehicleId": vehicle_id},
         )
 
     async def add_odometer_record(
