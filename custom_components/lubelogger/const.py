@@ -40,6 +40,7 @@ SENSOR_NEXT_REMINDER: Final = "next_reminder"
 SENSOR_FUEL_ECONOMY: Final = "fuel_economy"
 SENSOR_AVERAGE_FUEL_ECONOMY: Final = "average_fuel_economy"
 SENSOR_MONTHLY_SPEND: Final = "monthly_spend"
+SENSOR_LAST_MONTH_SPEND: Final = "last_month_spend"
 
 # Unit type markers for dynamic unit resolution
 UNIT_TYPE_CURRENCY: Final = "currency"

@@ -110,13 +110,16 @@
         "name": "Next Reminder"
       },
       "fuel_economy": {
-        "name": "Fuel Economy"
+        "name": "Last Fill-up Fuel Economy"
       },
       "average_fuel_economy": {
         "name": "Average Fuel Economy"
       },
       "monthly_spend": {
         "name": "Spend This Month"
+      },
+      "last_month_spend": {
+        "name": "Spend Last Month"
       }
     }
   },
