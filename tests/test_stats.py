@@ -258,6 +258,7 @@ async def test_monthly_spend_and_breakdown(
     mock_api.get_gas_records.return_value = FILLS
     mock_api.get_cost_records.side_effect = lambda _id, category, _start: [
         {"date": "2026-12-02", "cost": costs[category]},
+        {"date": "2026-11-30", "cost": 5},
         {"date": "2026-10-02", "cost": 999},
     ]
 
@@ -267,7 +268,26 @@ async def test_monthly_spend_and_breakdown(
     assert float(state.state) == pytest.approx(182.05)
     assert {k: state.attributes[k] for k in ("gas", *costs)} == {"gas": 51.75, **costs}
     assert state.attributes["last_reset"] == "2026-12-01T00:00:00+00:00"
-    mock_api.get_cost_records.assert_any_call(1, "tax", "2026-12-01")
+    mock_api.get_cost_records.assert_any_call(1, "tax", "2026-11-01")
+
+    last = _state(hass, "last_month_spend")
+    assert float(last.state) == pytest.approx(170)
+    assert last.attributes["gas"] == 150
+    assert last.attributes["service"] == 5
+    assert "state_class" not in last.attributes
+
+
+@pytest.mark.freeze_time("2027-01-05 12:00:00+00:00")
+async def test_last_month_in_january_is_december(
+    hass: HomeAssistant, mock_api: AsyncMock
+) -> None:
+    """Last month crosses the year boundary."""
+    mock_api.get_gas_records.return_value = FILLS
+
+    await _setup(hass)
+
+    assert float(_state(hass, "monthly_spend").state) == 0
+    assert float(_state(hass, "last_month_spend").state) == pytest.approx(51.75)
 
 
 @pytest.mark.freeze_time(NOW)

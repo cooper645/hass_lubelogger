@@ -40,6 +40,7 @@ from .const import (
     SENSOR_AVERAGE_FUEL_ECONOMY,
     SENSOR_FUEL_ECONOMY,
     SENSOR_GAS_COST,
+    SENSOR_LAST_MONTH_SPEND,
     SENSOR_MONTHLY_SPEND,
     SENSOR_NEXT_REMINDER,
     SENSOR_ODOMETER,
@@ -220,6 +221,16 @@ SENSOR_DESCRIPTIONS: tuple[LubeLoggerSensorEntityDescription, ...] = (
         suggested_display_precision=2,
         value_fn=lambda data: data.get("monthlySpend", {}).get("total"),
         attributes_fn=lambda data: data.get("monthlySpend", {}).get("breakdown", {}),
+    ),
+    # No state class: a finished month is not a running total to accumulate.
+    LubeLoggerSensorEntityDescription(
+        key=SENSOR_LAST_MONTH_SPEND,
+        translation_key=SENSOR_LAST_MONTH_SPEND,
+        device_class=SensorDeviceClass.MONETARY,
+        unit_type=UNIT_TYPE_CURRENCY,
+        suggested_display_precision=2,
+        value_fn=lambda data: data.get("lastMonthSpend", {}).get("total"),
+        attributes_fn=lambda data: data.get("lastMonthSpend", {}).get("breakdown", {}),
     ),
 )
 
